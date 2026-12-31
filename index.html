@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="9, 10 və 11-ci siniflər üçün imtahan hazırlığı: Azərbaycan dili, ingilis dili, riyaziyyat testləri.">
+<title>İmtahan hazırlığı</title>
+<meta name="claude:search" content="Exam practice quiz for grades 9, 10 and 11 in Azerbaijani, English and math, with easy and hard questions and scoring. The interface switches between Azerbaijani, Russian and English.">
+<style>
+:root{--bg:#eef3f7;--card:#fff;--ink:#14263d;--mute:#54667d;--line:#c5d3e2;--acc:#1557c0;--on:#fff;--ok:#d5f0df;--no:#fadbd8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a29;--card:#182639;--ink:#e8eff8;--mute:#9fb0c6;--line:#304660;--acc:#79acff;--on:#0f1a29;--ok:#174a2f;--no:#5b2725;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1a29;--card:#182639;--ink:#e8eff8;--mute:#9fb0c6;--line:#304660;--acc:#79acff;--on:#0f1a29;--ok:#174a2f;--no:#5b2725;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:20px 16px}
+h1{font:700 1.8rem/1.2 Georgia,serif;margin:14px 0}
+h2{font-size:1rem;margin:18px 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.sel,button.go{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.opt{display:block;width:100%;text-align:left;margin:8px 0}
+button.opt.ok{background:var(--ok)}button.opt.no{background:var(--no)}
+button:disabled{cursor:default;color:var(--ink)}
+.go{margin-top:20px}
+.q{font-size:1.2rem;white-space:pre-line}
+small{color:var(--mute)}
+body{min-height:100vh;background:radial-gradient(circle at 10% 0,#7c5cff55,transparent 45%),radial-gradient(circle at 100% 40%,#00c2a855,transparent 45%),radial-gradient(circle at 20% 100%,#ffb02055,transparent 45%),var(--bg)}
+body::before{content:"∑  Ə  π  ?  √  A  ;  ∫  Ş";position:fixed;inset:8% -10%;font:700 5rem/2.6 Georgia,serif;word-spacing:2rem;opacity:.07;transform:rotate(-12deg);pointer-events:none;overflow:hidden}
+main{position:relative}
+#app{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+h1{font-size:2.3rem}
+button{border-radius:12px}button:focus-visible{outline:3px solid var(--acc)}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.rev{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line}
+</style>
+</head>
+<body>
+<main>
+<div class="row" id="langs"></div>
+<h1 id="title"></h1>
+<div id="app"></div>
+</main>
+<script>
+const T={
+az:{half:"50/50 köməyi",time:"Vaxt (san.)",best:"Ən yaxşı nəticə",streak:"Ardıcıl düz",miss:"Səhvlərin təkrarı",t:"İmtahan hazırlığı",g:"Sinif",s:"Fənn",d:"Çətinlik",subj:["Azərbaycan dili","İngilis dili","Riyaziyyat"],diff:["Çətin","Çox çətin","Qarışıq"],start:"Testə başla",next:"Növbəti",res:"Nəticə",again:"Yenidən cəhd et",home:"Ana səhifə",ok:"Düzdür",no:"Səhvdir. Düzgün cavab yaşıl rənglə göstərilib.",of:"Sual"},
+ru:{half:"Подсказка 50/50",time:"Время (сек.)",best:"Лучший результат",streak:"Серия верных",miss:"Разбор ошибок",t:"Подготовка к экзамену",g:"Класс",s:"Предмет",d:"Сложность",subj:["Азербайджанский язык","Английский язык","Математика"],diff:["Сложные","Очень сложные","Смешанные"],start:"Начать тест",next:"Дальше",res:"Результат",again:"Пройти ещё раз",home:"На главную",ok:"Верно",no:"Неверно. Правильный ответ выделен зелёным.",of:"Вопрос"},
+en:{half:"50/50 hint",time:"Time (s)",best:"Best result",streak:"Streak",miss:"Review mistakes",t:"Exam practice",g:"Grade",s:"Subject",d:"Difficulty",subj:["Azerbaijani","English","Math"],diff:["Hard","Very hard","Mixed"],start:"Start test",next:"Next",res:"Result",again:"Try again",home:"Home",ok:"Correct",no:"Wrong. The correct answer is shown in green.",of:"Question"}};
+// Q[grade][subject][easy,hard]; "question|correct|wrong|wrong|wrong"
+const Q={"9": [[["Hansı cümlədə vergül düzgün qoyulub?|Aynur, bura gəl.|Aynur bura, gəl.|Aynur bura gəl,.|Ay,nur bura gəl.", "“Oxuduqca” sözü felin hansı formasıdır?|Feli bağlama|Feli sifət|Məsdər|Əmr forması", "Ümumiləşdirici sözdən sonra sadalama gələrsə, hansı işarə qoyulur?|İki nöqtə|Nöqtəli vergül|Sual işarəsi|Mötərizə"], ["“Gözlükçülərimizdən” sözündə neçə şəkilçi var?|5|3|4|6", "“Dərs deyən müəllim gəldi.” Burada “dərs deyən” hansı üzvdür?|Təyin|Mübtəda|Zərflik|Xəbər", "Hansı fel təsirlidir?|oxumaq|yatmaq|gülmək|qaçmaq", "“Gəlməliyik” felin hansı şəklindədir?|Vacib|Lazım|Arzu|Şərt", "Hansı söz mürəkkəbdir?|günəbaxan|dəmirçi|yazıçı|evlər", "Hansı sözdə saitlər samitlərdən çoxdur?|ailə|kitab|dəftər|məktəb"]], [["If it rains, we ___ at home.|will stay|stayed|would stay|had stayed", "Which sentence is punctuated correctly?|It’s raining, so take an umbrella.|Its raining, so take an umbrella.|It’s raining so, take an umbrella.|Its’ raining so take an umbrella.", "I have lived here ___ 2015.|since|for|from|during"], ["Each of the boys ___ a bike.|has|have|having|are having", "She suggested ___ by train.|going|to go|go|that going", "By the time we arrived, the film ___.|had already started|already started|has already started|was already start", "He made me ___.|wait|to wait|waiting|waited", "Neither Tom nor his friends ___ here now.|are|is|be|am", "I’m used to ___ early.|getting up|get up|got up|have got up"]], [["x² − 5x + 6 = 0, x₁ + x₂ = ?|5|6|−5|1", "(a − b)(a + b) = ?|a² − b²|a² + b²|(a − b)²|a² − 2ab", "3, 4, ? (c, 90°)|5|6|7|25"], ["x² − 7x + 3 = 0, x₁² + x₂² = ?|43|49|46|55", "√(7 + 4√3) + √(7 − 4√3) = ?|4|√14|2√3|14", "7¹⁰⁰ ≡ ? (mod 5)|1|2|3|4", "x + 1/x = 3, x² + 1/x² = ?|7|9|11|5", "360-ın natural bölənləri (number of divisors): |24|18|12|36", "|x − 3| + |x + 1| = 6, x₁ + x₂ = ?|2|4|−2|6"]]], "10": [[["Hansı sözdə ahəng qanunu pozulur?|kitab|qapı|dəftər|çiçək", "“Hava isti idi, ___ biz çimməyə getdik.” Uyğun sözü seçin.|buna görə|halbuki|yaxud|sanki", "Hansı cümlədə xitab var?|Vətən, sənə bağlıyam.|Vətən gözəldir.|Mən vətəni sevirəm.|Vətənin dağları uca."], ["Hansı cümlədə feli sifət tərkibi var?|Uzaqdan gələn adam dayandı.|Adam gəlib dayandı.|Adam gələndə güldük.|Adam gəlmək istəyir.", "“Yaxşı oxuyanlar mükafat aldı.” Mübtəda nə ilə ifadə olunub?|Substantivləşmiş feli sifət|Məsdər|Say|Zərf", "Hansı cümlə şəxssiz cümlədir?|Burada oturmaq olmaz.|Mən gəlirəm.|Uşaqlar oynayır.|Sən oxu.", "“Bəlkə” hansı nitq hissəsidir?|Modal söz|Bağlayıcı|Ədat|Qoşma", "“Üçün” hansı nitq hissəsidir?|Qoşma|Bağlayıcı|Ədat|Modal söz", "“Çünki” hansı nitq hissəsidir?|Bağlayıcı|Qoşma|Ədat|Modal söz"]], [["The letter ___ yesterday.|was sent|sent|is sending|has sent", "If I ___ you, I would study more.|were|am|will be|have been", "Choose the correct punctuation:|My brother, who lives in Ganja, is a doctor.|My brother who lives in Ganja, is a doctor.|My brother, who lives in Ganja is a doctor.|My brother who, lives in Ganja is a doctor."], ["I wish I ___ harder last year.|had studied|studied|have studied|would study", "Not only ___ late, but he also forgot the tickets.|was he|he was|he is|did he be", "He denied ___ the window.|having broken|to break|break|to have broke", "No sooner had she left ___ it began to rain.|than|when|then|that", "You ___ have told me! I waited for hours.|should|must|can|may", "The man ___ car was stolen called the police.|whose|who|whom|which"]], [["x² < 9|−3 < x < 3|x < 3|x > 3|x < −3", "f(x) = 2x − 1, f(f(3)) = ?|9|5|11|7", "a₁ = 2, d = 3, a₁₀ = ?|29|32|30|27"], ["log₂x + log₂(x − 2) = 3, x = ?|4|−2|5|8", "sin x + cos x = 1/2, sin 2x = ?|−3/4|3/4|−1/4|1/4", "{100, …, 999}: a ≠ b ≠ c, N(abc) = ?|648|720|504|900", "cos 75° = ?|(√6 − √2)/4|(√6 + √2)/4|√3/4|(√2 − 1)/2", "4ˣ − 6·2ˣ + 8 = 0, x₁ + x₂ = ?|3|6|8|2", "C(8, 3) = ?|56|336|24|112"]]], "11": [[["Hansı cümlə tabeli mürəkkəb cümlədir?|Kim çalışsa, o qazanar.|Gün çıxdı və qar əridi.|Yağış yağdı, hava sərinlədi.|O gəldi, mən getdim.", "“Bakı ___ Azərbaycanın paytaxtıdır.” Hansı işarə qoyulmalıdır?|Tire|Nöqtə|Sual işarəsi|Nida işarəsi", "Hansı cümlədə ara söz var?|Təəssüf ki, o gəlmədi.|O, dünən gəlmədi.|Anar, kitabı ver.|O gəldi, oturdu."], ["“Kim səy göstərsə, o qazanar.” Budaq cümlənin növü:|Mübtəda|Tamamlıq|Təyin|Xəbər", "“Elə adam var ki, hamıya kömək edir.” Budaq cümlənin növü:|Təyin|Mübtəda|Tamamlıq|Zaman", "“Bilirəm ki, sən gələcəksən.” Budaq cümlənin növü:|Tamamlıq|Mübtəda|Təyin|Xəbər", "“Harada su var, orada həyat var.” Budaq cümlənin növü:|Yer|Zaman|Səbəb|Şərt", "“Əgər istəsən, gedərik.” Budaq cümlənin növü:|Şərt|Zaman|Yer|Tamamlıq", "“Mənim istəyim budur ki, yaxşı oxuyasan.” Budaq cümlənin növü:|Xəbər|Mübtəda|Tamamlıq|Təyin"]], [["By next June, I ___ school.|will have finished|finish|have finished|had finished", "Hardly ___ arrived when the phone rang.|had I|I had|I have|did I", "Which sentence uses a semicolon correctly?|I was tired; I went to bed.|I was; tired I went to bed.|I was tired; and.|Because I was tired; I slept."], ["It’s high time we ___.|left|leave|will leave|have left", "___ the weather been better, we would have gone out.|Had|If|Should|Were", "The committee insisted that he ___ present.|be|will be|being|to be", "Had he known, he ___ differently.|would have acted|will act|acts|had acted", "Little ___ what was waiting for him.|did he know|he knew|he did know|knew he", "She is said ___ abroad for years.|to have lived|that lives|that she lived|have living"]], [["∫₀² 2x dx = ?|4|2|8|1", "lim (x→2) (x² − 4)/(x − 2) = ?|4|0|2|∞", "f(x) = x² − 6x + 10, min f = ?|1|10|3|−8"], ["∫₀¹ x·eˣ dx = ?|1|e|e − 1|0", "lim (x→0) (1 − cos 4x)/x² = ?|8|4|16|2", "max (x³ − 3x), x ∈ [−2; 3] = ?|18|2|−2|27", "∫₁ᵉ ln x dx = ?|1|e|e − 1|1/e", "lim (n→∞) (1 + 2/n)ⁿ = ?|e²|e|2e|1", "f(x) = ln(x² + 1), f′(1) = ?|1|2|1/2|ln 2"]]]};
+let lang="az",grade=9,sub=0,diff=1,view="home",list=[],i=0,score=0,picked=null;
+try{lang=T[localStorage.lang]?localStorage.lang:"az"}catch(e){}
+const app=document.getElementById("app"),mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(p=>p[1]);
+function btn(parent,text,cls,fn){const b=document.createElement("button");b.textContent=text;b.className=cls;b.onclick=fn;parent.append(b);return b}
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||"";e.className=cls||"";app.append(e);return e}
+let wrong=[],used=false,streak=0,t0=0,secs=0;
+function start(){const d=diff==2?[0,1]:[diff];list=mix(d.flatMap(k=>Q[grade][sub][k])).map(s=>{const[q,...o]=s.split("|");return{q,a:o[0],o:mix(o)}});i=score=0;picked=null;wrong=[];used=false;streak=0;t0=Date.now();view="quiz";render()}
+function render(){
+const t=T[lang];document.documentElement.lang=lang;document.getElementById("title").textContent=t.t;
+const L=document.getElementById("langs");L.textContent="";
+[["az","Azərbaycan"],["ru","Русский"],["en","English"]].forEach(([k,n])=>btn(L,n,k==lang?"sel":"",()=>{lang=k;try{localStorage.lang=k}catch(e){}render()}));
+app.textContent="";
+if(view=="home"){
+[[t.g,[9,10,11],[9,10,11],grade,v=>grade=v],[t.s,t.subj,[0,1,2],sub,v=>sub=v],[t.d,t.diff,[0,1,2],diff,v=>diff=v]].forEach(([h,names,vals,cur,set])=>{el("h2",h);const r=el("div","","row");names.forEach((n,k)=>btn(r,n,vals[k]==cur?"sel":"",()=>{set(vals[k]);render()}))});
+btn(app,t.start,"go",start);
+}else if(view=="quiz"){
+const c=list[i];el("small",`${grade} · ${t.subj[sub]}. ${t.of} ${i+1}/${list.length}`);const pr=el("progress");pr.max=list.length;pr.value=i+(picked?1:0);el("div",`🔥 ${t.streak}: ${streak}`);el("p",c.q,"q");
+c.o.filter(o=>!c.hide||!c.hide.includes(o)).forEach(o=>{const b=btn(app,o,"opt"+(picked&&o==c.a?" ok":picked==o?" no":""),()=>{picked=o;if(o==c.a){score++;streak++}else{streak=0;wrong.push(c)}render()});b.disabled=!!picked});
+if(!picked&&!used)btn(app,t.half,"",()=>{used=true;c.hide=mix(c.o.filter(o=>o!=c.a)).slice(0,2);render()});
+if(picked){el("p",picked==c.a?t.ok:t.no);btn(app,t.next,"go",()=>{picked=null;if(++i>=list.length){view="end";secs=Math.round((Date.now()-t0)/1000)}render()})}
+btn(app,t.home,"go",()=>{view="home";render()}).style.marginLeft=picked?"8px":"0";
+}else{
+el("h2",t.res);el("p",`${score} / ${list.length} (${Math.round(score/list.length*100)}%)`,"q");
+const pc=Math.round(score/list.length*100),key=`best-${grade}-${sub}-${diff}`;let best=pc;try{best=Math.max(pc,+localStorage[key]||0);localStorage[key]=best}catch(e){}
+el("p",`${t.time}: ${secs}. ${t.best}: ${best}%`);
+if(wrong.length){el("h2",t.miss);wrong.forEach(w=>el("div",`${w.q}\n✅ ${w.a}`,"rev"))}
+btn(app,t.again,"go",start);btn(app,t.home,"go",()=>{view="home";render()}).style.marginLeft="8px";
+}}
+render();
+</script>
+</body>
+</html>
